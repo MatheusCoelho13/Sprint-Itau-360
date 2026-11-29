@@ -64,12 +64,19 @@ const ulyBase = (): Rec[] => {
 }
 
 const TOUR_BASE = [
-  ['Entenda o propósito', 'Explore os primeiros 100 dias de um hipotético quarto mandato do governo Lula em 2027, com foco no setor financeiro. Os acontecimentos e indicadores são demonstrativos.', '', ''],
-  ['Navegue pelo menu', 'A barra de seções reúne temas, cenários, atores, riscos e oportunidades, sinais, metodologia e fontes. Esta aba, Guia, reabre o tour quando você quiser.', '', ''],
-  ['Leia os cinco eixos', 'Na visão executiva, escolha um dos cinco eixos para entender os sinais e as perguntas que orientam a análise.', 'home', 'Ir para a visão executiva'],
-  ['Compare os cenários', 'Abra os cenários A, B e C e veja as combinações entre eles. Mais abaixo, filtre os cenários temáticos por tipo, tema, subtema, ator, probabilidade, gravidade e horizonte.', 'scenarios', 'Ir para os cenários'],
-  ['Veja quem se conecta', 'Em Atores, o Diretório lista perfis com status de verificação e o Mapa de conexões mostra como Executivo, Congresso, ministérios e setor financeiro se relacionam.', 'actors', 'Ir para os atores'],
-  ['Peça ajuda à Uly', 'Clique na Uly, no canto inferior direito, ou em Ajuda, na barra superior, para ver dicas sobre a tela em que você está.', '', ''],
+  ['Bem-vindo ao Itaú 360°', 'Em poucos passos você vê como o site organiza os primeiros 100 dias de um hipotético quarto mandato do governo Lula, com foco no setor financeiro. Os acontecimentos e indicadores são demonstrativos.', 'home', ''],
+  ['Busque qualquer coisa', 'Digite um tema, ator ou análise e o site encontra onde ele aparece. Vale em qualquer tela.', 'home', '#globalSearch'],
+  ['Navegue pelo menu', 'A barra reúne todas as seções: temas, cenários, atores, riscos e oportunidades, sinais, metodologia e fontes. A aba Guia reabre este tour quando você quiser.', 'home', '.p-nav .wrap'],
+  ['Leia os cinco eixos', 'Na visão executiva, cada eixo resume uma frente da análise. Clique em um para ver os sinais e as perguntas que orientam o trabalho.', 'home', '#axisIndex'],
+  ['Sinais a monitorar', 'A coluna ao lado mostra o que acompanhar agora e quanto falta para a posse, em 5 de janeiro de 2027.', 'home', '#rail'],
+  ['Explore os temas', 'Cada tema traz explicação, subtemas, perguntas de investigação e a leitura para o Itaú. Use a busca para achar o seu.', 'themes', '#themeGrid'],
+  ['Compare os cenários', 'Os cenários A, B e C mostram caminhos diferentes para os 100 dias. Abra um para ver gatilhos, impactos e sinais.', 'scenarios', '#scenarioGrid'],
+  ['Filtre os cenários temáticos', 'Mais abaixo, combine filtros por tipo, tema, ator, probabilidade, gravidade e horizonte para chegar ao que importa.', 'scenarios', '#scnFilters'],
+  ['Veja quem se conecta', 'Em Atores, o diretório lista os perfis com status de verificação. O mapa de conexões mostra como Executivo, Congresso, ministérios e setor financeiro se relacionam.', 'actors', '#actorDir .filterbar'],
+  ['Riscos e oportunidades', 'A matriz cruza probabilidade e impacto de cada evento, para ver o que pede atenção primeiro.', 'risks', '#riskMatrix'],
+  ['Acompanhe os sinais', 'O calendário e os indicadores mostram o que observar para confirmar ou revisar cada cenário.', 'monitor', '#timeline'],
+  ['Confira as fontes', 'Cada afirmação do site traz a fonte. Aqui está o acervo, com os documentos internos do projeto.', 'sources', '#internalSources'],
+  ['Conte com a Uly', 'Clique na Uly, aqui no canto, para ver dicas sobre a tela em que você está. Bom proveito!', 'home', '#mascot'],
 ] as const
 
 const VIEW_OPTS = ['', 'home', 'themes', 'scenarios', 'actors', 'risks', 'monitor', 'method', 'sources', 'guide', 'editor']
@@ -131,8 +138,8 @@ export const KINDS: KindDef[] = [
       { id: 'Y4', step: '4 · Exposição do banco', title: 'Custos e sistemas do banco', note: 'efeito direto: adaptar sistemas e processos' },
     ] },
   { id: 'passo', label: 'Guia: passos do tour', prefix: 'G', title: r => r.title,
-    fields: [T('title', 'Título'), A('text', 'Texto'), { k: 'go', label: 'Leva para a tela', type: 'select', opts: VIEW_OPTS }, T('cta', 'Texto do botão (se levar a uma tela)')],
-    base: () => n('G', [...TOUR_BASE], t => ({ title: t[0], text: t[1], go: t[2], cta: t[3] })) },
+    fields: [T('title', 'Título'), A('text', 'Texto'), { k: 'go', label: 'Tela do passo', type: 'select', opts: VIEW_OPTS }, T('sel', 'Elemento destacado (seletor CSS, ex.: #themeGrid). Vazio: cartão no centro.')],
+    base: () => n('G', [...TOUR_BASE], t => ({ title: t[0], text: t[1], go: t[2], sel: t[3] })) },
   { id: 'uly', label: 'Uly: falas e roteiro', prefix: 'U', title: r => `${r.view} · ${String(r.text).slice(0, 60)}`,
     fields: [{ k: 'view', label: 'Tela', type: 'select', opts: VIEWS_ULY }, { k: 'kind', label: 'Tipo', type: 'select', opts: ['dica', 'curiosidade', 'roteiro'] }, { k: 'pose', label: 'Pose', type: 'select', opts: POSES }, T('trigger', 'Gatilho e posição (informativo)', 'Ex.: Ao lado dos filtros · Pequena, curiosa'), A('text', 'Fala', 'Use {dias} para os dias até a posse.'), { k: 'order', label: 'Ordem', type: 'num' }],
     base: ulyBase },

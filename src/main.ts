@@ -1,3 +1,4 @@
+import { startTour } from './tour'
 import './views' // monta o HTML da página: precisa ser o primeiro import depois do CSS
 import './style.css'
 import { mountPlanalto } from './planalto'
@@ -6,7 +7,7 @@ import { loadAll, loadElection, loadTopics, loadContent, clearCache, getTopics, 
 import { initTexts } from './texts'
 import {
   $, esc, closeModal, openModal, go, renderAll, showActor, showCustomAnalysis, showScenario, showTheme,
-  renderActors, renderRisks, renderThemes, actorTab, renderActorMap, tourMove,
+  renderActors, renderRisks, renderThemes, actorTab, renderActorMap,
   renderThemeScenarios, renderMatrix, setTopicFilter, toggleFilter, onlyFilter, clearFilters, toggleTS, openTS, goActorTerm, searchScenarios,
 } from './ui'
 import {
@@ -155,7 +156,7 @@ function ulyChoice(c: string): void {
   if (c === 'story') return void $('ulyStory').classList.remove('hide')
   try { localStorage.setItem(welcomeKey(), '1') } catch { /* ignore */ }
   closeModal()
-  if (c === 'tour') nav('guide')
+  if (c === 'tour') startTour(nav)
 }
 
 // ---------- navegação ----------
@@ -173,7 +174,7 @@ document.addEventListener('click', e => {
   hit('[data-atab]') && actorTab(hit('[data-atab]')!.dataset.atab!)
   hit('[data-mapnode]') && renderActorMap(hit('[data-mapnode]')!.dataset.mapnode!)
   const tour = hit('[data-tour]')
-  if (tour) tourMove(tour.dataset.tour!)
+  if (tour) startTour(nav, tour.dataset.tour === 'start' ? 0 : Number(tour.dataset.tour))
   const pl = hit('[data-pl-actor]')
   if (pl) { nav('actors'); showActor(pl.dataset.plActor!) }
   hit('[data-actor]') && showActor(hit('[data-actor]')!.dataset.actor!)

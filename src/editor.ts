@@ -6,6 +6,7 @@ import {
 import { KINDS, kindOf, type Field as FieldDef, type Rec } from './content'
 import { $, esc, go, renderActors, renderRisks, renderThemes, renderAll } from './ui'
 import { parseFile, templates, type Parsed } from './importer'
+import { parseStakeholderZip } from './stakeholders'
 import { isDocument, readDocument } from './documents'
 import type { Actor, Analysis, CustomSource, Level, Source, Sub, Topic } from './types'
 
@@ -299,14 +300,25 @@ async function importFile(e: Event): Promise<void> {
   if (!file) return
   $('importReport').innerHTML = '<p class="muted">Lendo o arquivo…</p>'
   const allow = { group: opts('aGroup'), astatus: opts('aStatus'), theme: opts('dTheme'), dstatus: opts('dStatus'), dtype: opts('dType') }
-  try { pending = parseFile(file.name, isDocument(file.name) ? await readDocument(file) : await file.text(), allow) }
+  let warnings: string[] = []
+  try {
+    if (/\.zip$/i.test(file.name)) { const z = await parseStakeholderZip(file, allow); pending = z; warnings = z.warnings }
+    else pending = parseFile(file.name, isDocument(file.name) ? await readDocument(file) : await file.text(), allow)
+    // aviso (não bloqueia): perfil com o mesmo sobrenome e 1º nome de alguém que já existe
+    const first = (s: string) => { const t = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/\s+/); return t[0] + ' ' + t[t.length - 1] }
+    for (const a of pending.actors) {
+      const dup = allActors().find(x => x.id !== a.id && first(x.name) === first(a.name))
+      if (dup) warnings.push(`${a.name} parece ser o mesmo perfil que já existe como "${dup.name}": ficará duplicado se você gravar.`)
+    }
+  }
   catch (err) { input.value = ''; pending = null; $('importReport').innerHTML = `<p class="import-errors">${esc((err as Error).message)}</p>`; return }
   input.value = ''
   const { actors, analyses, errors } = pending
   const n = actors.length + analyses.length
   $('importReport').innerHTML =
     `<p><strong>${actors.length}</strong> perfil(is) e <strong>${analyses.length}</strong> dossiê(s) prontos para gravar.</p>` +
-    (errors.length ? `<ul class="import-errors">${errors.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="small">Linhas com erro não serão importadas.</p>` : '') +
+    (errors.length ? `<p><strong>${errors.length} erro(s):</strong></p><ul class="import-errors">${errors.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="small">Linhas com erro não serão importadas.</p>` : '') +
+    (warnings.length ? `<p class="small"><strong>Avisos:</strong></p><ul class="small muted">${warnings.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '') +
     (n ? `<div class="btn-row"><button class="btn orange" id="importGo" type="button">Gravar ${n} no banco</button><button class="btn secondary" id="importCancel" type="button">Cancelar</button></div>` : '')
   $('importGo')?.addEventListener('click', () => void commitImport())
   $('importCancel')?.addEventListener('click', () => { pending = null; $('importReport').innerHTML = '' })

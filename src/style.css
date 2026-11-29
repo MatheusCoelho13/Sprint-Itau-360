@@ -1116,3 +1116,33 @@ body.can-edit span.ed-only{display:inline-flex!important}
 .tsrc-hit:hover{border-color:var(--blue)}
 .btn[disabled]{opacity:.45;pointer-events:none}
 @media(max-width:760px){.tsrc-ed .btn-row .btn{width:100%}.tsrc-ed input{font-size:16px}.theme-search{max-width:none}}
+
+/* tour guiado: recorte no elemento + cartão com a Uly */
+.tour-layer{position:fixed;inset:0;z-index:90}
+.tour-dim{position:fixed;inset:0;background:rgba(8,20,48,.76);transition:clip-path .35s ease}
+.tour-spot{position:fixed;border-radius:10px;outline:3px solid #ec7000;transition:left .35s ease,top .35s ease,width .35s ease,height .35s ease,opacity .2s;pointer-events:none}
+.tour-pop{position:fixed;width:min(400px,calc(100vw - 28px));background:#fff;border-radius:12px;border-top:4px solid #ec7000;padding:14px 18px 16px;box-shadow:0 18px 48px rgba(0,0,0,.4);transition:left .35s ease,top .35s ease;animation:tp-in .25s ease-out}
+.tp-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.tp-count{font:700 12.5px var(--sans);letter-spacing:.8px;text-transform:uppercase;color:var(--blue)}
+.tp-skip{border:0;background:none;color:#53647a;font:600 13.5px var(--sans);cursor:pointer;text-decoration:underline;padding:2px}
+.tp-bar{height:5px;background:#edf1f6;border-radius:9px;overflow:hidden}
+.tp-bar i{display:block;height:100%;background:#ec7000;border-radius:9px;transition:width .35s ease}
+.tp-body{display:flex;gap:12px;align-items:flex-start;padding:14px 0 12px}
+.tp-body h3{margin:0 0 5px;font:750 1.2rem var(--sans);color:#13263d}
+.tp-body p{margin:0;color:#3d4f66;font-size:16px;line-height:1.45}
+.tp-body img{flex:none;width:72px;height:72px;object-fit:contain}
+.tp-actions{display:flex;justify-content:flex-end;gap:8px}
+.tour-layer.still .tour-dim,.tour-layer.still .tour-spot,.tour-layer.still .tour-pop,.tour-layer.still .tp-bar i{transition:none;animation:none}
+@keyframes tp-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(max-width:560px){.tour-pop{left:14px!important;top:auto!important;bottom:14px;width:auto}.tp-body img{width:52px;height:52px}}
+body.touring .mascot{z-index:20}
+.tour-intro{display:flex;gap:22px;align-items:center;border:1px solid #e0e6ed;border-radius:12px;background:linear-gradient(135deg,#fff 60%,#fff4e8);padding:22px 26px;max-width:760px}
+.tour-intro h2{margin:0 0 6px;font:750 1.5rem var(--sans);color:#13263d}
+.tour-intro p{margin:0 0 14px;color:#53647a}
+.tour-intro img{flex:none;object-fit:contain}
+.tour-list-h{margin:26px 0 10px;font:750 1.05rem var(--sans);color:#13263d}
+.tour-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;max-width:960px}
+.tour-list button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid #e0e6ed;background:#fff;border-radius:8px;padding:10px 12px;cursor:pointer;font:600 15px var(--sans);color:#13263d}
+.tour-list button:hover{border-color:#ec7000;background:#fff9f2}
+.tour-list b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#0b2a6b;color:#fff;font-size:13px}
+@media(max-width:560px){.tour-intro{flex-direction:column;text-align:center}}

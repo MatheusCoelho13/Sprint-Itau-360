@@ -12,7 +12,7 @@ const str = (v: unknown) => (v == null || typeof v === 'object' ? '' : String(v)
 const slug = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 // ---------- leitores de formato ----------
-function csv(text: string): Rec[] {
+export function csv(text: string): Rec[] {
   text = text.replace(/^﻿/, '')
   const head = text.split(/\r?\n/, 1)[0]
   const d = (head.match(/;/g)?.length ?? 0) > (head.match(/,/g)?.length ?? 0) ? ';' : ',' // Excel pt-BR salva com ;
@@ -121,14 +121,14 @@ function pick(v: unknown, list: string[], def: string | null, label: string, err
   return hit ?? null
 }
 
-function toActor(r: Rec, n: number, allow: Allowed, all: string[]): Actor | null {
+export function toActor(r: Rec, n: number, allow: Allowed, all: string[], where = 'Perfil'): Actor | null {
   const errs: string[] = []
   const name = str(r.name), role = str(r.role), bio = str(r.bio)
   for (const [k, v] of [['name', name], ['role', role], ['bio', bio]]) if (!v) errs.push(`falta ${k}`)
   const group = pick(r.group, allow.group, null, 'group', errs)
   // sem status informado, vira "Em verificação": nunca presume "Confirmado"
   const status = pick(r.status, allow.astatus, 'Em verificação', 'status', errs)
-  if (errs.length) { all.push(`Perfil ${n}${name ? ` (${name})` : ''}: ${errs.join('; ')}`); return null }
+  if (errs.length) { all.push(`${where} ${n}${name ? ` (${name})` : ''}: ${errs.join('; ')}`); return null }
   const sd = sources(r.sourceDetails ?? r.sources, false) as Source[]
   return {
     id: str(r.id) || 'imp-' + slug(name), name, role, group: group!, status: status!, bio,

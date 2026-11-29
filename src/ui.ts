@@ -160,15 +160,12 @@ export function actorTab(tab: string): void {
   if (tab === 'map') renderActorMap()
 }
 
-// ---------- guia / tour (passos editáveis na Área editorial) ----------
-const tourSteps = () => getContent<Rec>('passo')
-let tourStep = 0
-export function renderTour(step = tourStep): void {
-  const TOUR = tourSteps()
-  tourStep = Math.max(0, Math.min(TOUR.length - 1, step))
-  const s = TOUR[tourStep], last = tourStep === TOUR.length - 1
-  if (!s) { $('tour').innerHTML = '<div class="panel empty">Nenhum passo cadastrado.</div>'; return }
-  $('tour').innerHTML = `<div class="tour-card"><div class="tour-head"><h2>Tour guiado com a Uly</h2><span class="small muted">Etapa ${tourStep + 1} de ${TOUR.length}</span></div><progress class="tour-progress" max="${TOUR.length}" value="${tourStep + 1}" aria-label="Progresso do tour"></progress><div class="tour-step"><div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>${s.go ? `<button class="card-action" data-go="${esc(s.go)}">${esc(s.cta)} →</button>` : ''}</div><img src="${import.meta.env.BASE_URL}uly/${tourStep % 2 ? 'feliz' : 'apresentando'}.png" alt="" width="68" height="68"></div><div class="tour-actions"><button class="btn secondary" data-tour="restart">Recomeçar</button><div><button class="btn secondary" data-tour="prev"${tourStep === 0 ? ' disabled' : ''}>Voltar</button><button class="btn orange" data-tour="${last ? 'restart' : 'next'}">${last ? 'Concluir' : 'Avançar'}</button></div></div></div>`
+// ---------- guia / tour (passos editáveis na Área editorial; o tour em si fica em tour.ts) ----------
+export function renderTour(): void {
+  const T = getContent<Rec>('passo')
+  if (!T.length) { $('tour').innerHTML = '<div class="panel empty">Nenhum passo cadastrado.</div>'; return }
+  $('tour').innerHTML = `<div class="tour-intro"><img src="${import.meta.env.BASE_URL}uly/apresentando.png" alt="" width="132" height="132"><div><h2>Um passeio guiado pelo site</h2><p>A Uly escurece a tela, destaca cada parte do site e explica para que ela serve. São ${T.length} passos, uns 2 minutos. Use as setas do teclado ou os botões; Esc sai.</p><button class="btn orange" type="button" data-tour="start">Começar o tour</button></div></div>
+  <h3 class="tour-list-h">Ou vá direto a um passo</h3><ol class="tour-list">${T.map((s, i) => `<li><button type="button" data-tour="${i}"><b>${i + 1}</b><span>${esc(s.title)}</span></button></li>`).join('')}</ol>`
 }
 
 // ---------- atores ----------
@@ -437,7 +434,6 @@ export function renderOverview(): void {
   <div class="ov-kpis">${kpi(getContent('caminho').length + cts().length, 'cenários', 'scenarios')}${kpi(getActors().length, 'atores', 'actors')}${kpi(getContent('risco').length, 'riscos e oportunidades', 'risks')}${kpi(getContent('docinterno').length + getContent('docpublico').length, 'fontes', 'sources')}</div>`
 }
 
-export const tourMove = (k: string): void => renderTour(k === 'next' ? tourStep + 1 : k === 'prev' ? tourStep - 1 : 0)
 
 const extras: (() => void)[] = []
 /** Telas montadas por outros módulos (ex.: Planalto) entram no renderAll por aqui. */

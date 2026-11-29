@@ -6,26 +6,32 @@ export const isDocument = (name: string): boolean => (DOC_EXT as readonly string
 const u16 = (b: DataView, o: number) => b.getUint16(o, true)
 const u32 = (b: DataView, o: number) => b.getUint32(o, true)
 
-/** Extrai um arquivo de dentro de um .zip (o .docx é um zip): lê o diretório central e descomprime com o DecompressionStream nativo. */
-async function unzip(buf: ArrayBuffer, wanted: string): Promise<Uint8Array> {
-  const v = new DataView(buf)
+/** Lista o conteúdo de um .zip (lê o diretório central); cada entrada descomprime sob demanda com o DecompressionStream nativo. */
+export function zipEntries(buf: ArrayBuffer): Map<string, () => Promise<Uint8Array>> {
+  const v = new DataView(buf), out = new Map<string, () => Promise<Uint8Array>>()
   let eocd = buf.byteLength - 22
   while (eocd >= 0 && u32(v, eocd) !== 0x06054b50) eocd--
-  if (eocd < 0) throw new Error('Arquivo .docx inválido (não é um zip).')
+  if (eocd < 0) throw new Error('Arquivo inválido: não é um .zip.')
   let p = u32(v, eocd + 16)
   for (let n = u16(v, eocd + 10); n > 0; n--) {
     const method = u16(v, p + 10), size = u32(v, p + 20), nameLen = u16(v, p + 28), extra = u16(v, p + 30), comment = u16(v, p + 32), local = u32(v, p + 42)
     const name = new TextDecoder().decode(new Uint8Array(buf, p + 46, nameLen))
     p += 46 + nameLen + extra + comment
-    if (name !== wanted) continue
-    const start = local + 30 + u16(v, local + 26) + u16(v, local + 28)
-    const raw = new Uint8Array(buf, start, size)
-    if (method === 0) return raw
-    if (method !== 8) throw new Error('Compressão do .docx não suportada.')
-    const out = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))
-    return new Uint8Array(await new Response(out).arrayBuffer())
+    out.set(name, async () => {
+      const start = local + 30 + u16(v, local + 26) + u16(v, local + 28)
+      const raw = new Uint8Array(buf, start, size)
+      if (method === 0) return raw
+      if (method !== 8) throw new Error(`Compressão não suportada em "${name}".`)
+      return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())
+    })
   }
-  throw new Error(`"${wanted}" não encontrado no .docx.`)
+  return out
+}
+
+async function unzip(buf: ArrayBuffer, wanted: string): Promise<Uint8Array> {
+  const read = zipEntries(buf).get(wanted)
+  if (!read) throw new Error(`"${wanted}" não encontrado no .docx.`)
+  return read()
 }
 
 async function docx(file: File): Promise<string> {
