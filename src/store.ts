@@ -137,7 +137,15 @@ export const allActors = (): ActorView[] => [
   ...baseActors.map(a => ({ ...a, ...(overrides[a.id] ?? {}), _base: true })),
   ...extraActors.map(a => ({ ...a, _base: false })),
 ].filter(a => !a._deleted)
-export const getActors = () => allActors().filter(a => !a._hidden)
+const toks = (n: string) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/\s+/).filter(t => t.length > 2)
+const sameName = (a: string, b: string) => { const x = toks(a), y = toks(b), [s, l] = x.length <= y.length ? [x, y] : [y, x]; return s.length >= 2 && s.every(t => l.includes(t)) }
+const hypRe = /não confirm|hipótese|cotado|em verificação/i
+/** Esconde perfil repetido (mesmo nome, ou nome curto contido no longo): fica o confirmado/histórico; entre iguais, o 1º. */
+// ponytail: heurística por palavras do nome; o registro duplicado continua na Área editorial para excluir de vez
+export const getActors = () => {
+  const l = allActors().filter(a => !a._hidden)
+  return l.filter((a, i) => !l.some((b, j) => j !== i && sameName(a.name, b.name) && (hypRe.test(a.status) ? !hypRe.test(b.status) || j < i : !hypRe.test(b.status) && j < i)))
+}
 export const getAnalyses = (): Analysis[] => analyses
 
 const upsertIn = <T extends { id: string }>(arr: T[], rec: T) => {
