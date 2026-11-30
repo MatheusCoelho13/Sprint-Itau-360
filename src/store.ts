@@ -164,10 +164,11 @@ export async function saveAnalysis(rec: Analysis): Promise<void> {
   upsertIn(analyses, rec)
 }
 
-export async function deleteActor(id: string): Promise<void> {
-  check(await supabase.from('actors').delete().eq('id', id))
-  extraActors = extraActors.filter(a => a.id !== id)
-  delete overrides[id]
+/** Devolve quantas linhas o banco apagou: 0 = sem permissão (RLS não dá erro) ou já não existia. */
+export async function deleteActor(id: string): Promise<number> {
+  const rows = check(await supabase.from('actors').delete().eq('id', id).select('id')) as unknown[]
+  if (rows.length) { extraActors = extraActors.filter(a => a.id !== id); delete overrides[id] }
+  return rows.length
 }
 
 export async function deleteAnalysis(id: string): Promise<void> {

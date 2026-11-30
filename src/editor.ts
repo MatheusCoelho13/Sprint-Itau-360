@@ -100,7 +100,7 @@ export async function deleteRecord(type: string, id: string): Promise<void> {
   try {
     if (type === 'actor') {
       const a = allActors().find(x => x.id === id)
-      if (a?._base) { const { _base, ...r } = a; void _base; await saveActor({ ...r, _deleted: true }) } else await deleteActor(id)
+      if (a?._base) { const { _base, ...r } = a; void _base; await saveActor({ ...r, _deleted: true }) } else if (!await deleteActor(id)) throw new Error('Nada foi excluído: sua conta não tem permissão ou o perfil já não existe. Recarregue a página.')
     } else if (type === 'topic') {
       const t = allTopics().find(x => x.id === id)
       if (t?._base) { const { _base, ...r } = t; void _base; await saveTopic({ ...r, _deleted: true }) } else await deleteTopic(id)
