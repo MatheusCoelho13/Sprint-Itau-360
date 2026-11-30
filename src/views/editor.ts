@@ -4,13 +4,14 @@ export const editor = /* html */ `
   <div class="page-head" data-n="09">
     <div>
       <p class="kicker">Gestão do conteúdo</p>
-      <h1>Área editorial</h1>
+      <h1 id="editorTitle">Editar atores</h1>
       <p>Para a equipe: criar e atualizar perfis e dossiês sem perder o vínculo entre o texto e a fonte.</p>
     </div>
   </div>
   <div class="notice blue">Os registros criados aqui são salvos no Supabase e compartilhados entre todos os usuários autenticados.</div>
-  <div class="editor-tabs"><button class="editor-tab active" data-etab="actor">Novo perfil de ator</button><button class="editor-tab" data-etab="analysis">Novo dossiê analítico</button><button class="editor-tab" data-etab="topic">Tema ou subtema</button><button class="editor-tab" data-etab="all">Todo o conteúdo</button><button class="editor-tab" data-etab="history">Histórico</button><button class="editor-tab" data-etab="content">Conteúdos cadastrados</button></div>
+  <div class="editor-tabs"><button class="editor-tab active" data-etab="actor">Atores</button><button class="editor-tab" data-etab="analysis">Dossiês</button><button class="editor-tab" data-etab="topic">Temas</button><button class="editor-tab" data-etab="all">Outros conteúdos</button><button class="editor-tab" data-etab="history">Histórico</button><button class="editor-tab" data-etab="content">Importar e exportar</button></div>
   <div id="editorActor" class="panel">
+    <h3 style="margin-top:0">Perfis cadastrados</h3><div id="recActor"></div><h3 id="recActorForm">Novo perfil ou edição</h3>
     <form id="actorForm"><input type="hidden" id="editActorId">
       <div class="form-grid">
         <div class="field"><label>Nome completo</label><input id="aName" required placeholder="Nome do ator"></div>
@@ -37,6 +38,7 @@ Notícia de referência | https://..."></textarea></div>
     </form>
   </div>
   <div id="editorAnalysis" class="panel hide">
+    <h3 style="margin-top:0">Dossiês cadastrados</h3><div id="recAnalysis"></div><h3 id="recAnalysisForm">Novo dossiê ou edição</h3>
     <form id="analysisForm"><input type="hidden" id="editAnalysisId">
       <div class="form-grid">
         <div class="field"><label>Título do dossiê</label><input id="dTitle" required placeholder="Ex.: Credibilidade fiscal e custo de funding"></div>
@@ -61,6 +63,7 @@ Relatório interno, p. X | docs/arquivo.pdf"></textarea></div>
     </form>
   </div>
   <div id="editorTopic" class="panel hide">
+    <h3 style="margin-top:0">Temas cadastrados</h3><div id="recTopic"></div><h3 id="recTopicForm">Novo tema ou edição</h3>
     <form id="topicForm"><input type="hidden" id="editTopicId">
       <div class="form-grid">
         <div class="field full">
@@ -92,19 +95,13 @@ Relatório interno, p. X | docs/arquivo.pdf"></textarea></div>
     <div id="historyList"></div>
   </div>
   <div id="editorContent" class="panel hide">
-    <div class="editor-layout">
-      <div>
-        <h3 style="margin-top:0">Registros do editor</h3>
-        <div id="editorRecords"></div>
-      </div>
-      <div>
+    <div>
         <h3 style="margin-top:0">Importar e exportar</h3>
         <p class="muted">Importe perfis e dossiês de um documento <strong>Word (.docx)</strong>, <strong>PDF</strong> ou <strong>texto (.txt)</strong>, ou de uma planilha <strong>CSV</strong> / arquivo <strong>XML</strong>. O <strong>.zip de stakeholders</strong> (matriz + base de fontes) cria os perfis de ator de uma vez e aponta cada erro por aba, linha e coluna. Cada documento vira um dossiê em elaboração. Os registros são conferidos antes e só então gravados no banco compartilhado. Quem já existe com o mesmo <code>id</code> é atualizado; nada é apagado.</p>
         <div class="btn-row"><label class="btn" for="importFile" style="cursor:pointer">Escolher arquivo</label><input id="importFile" type="file" accept=".docx,.pdf,.txt,.csv,.xml,.zip" class="hide"></div>
         <div id="importReport" class="import-report" aria-live="polite"></div>
         <p class="small muted" style="margin-top:14px">Modelos para preencher: <a href="#" data-tpl="csv-actor">CSV de perfis</a> · <a href="#" data-tpl="csv-analysis">CSV de dossiês</a> · <a href="#" data-tpl="xml">XML</a>. Num documento, use linhas <code>Pergunta: …</code>, <code>Evidência: …</code> etc. para preencher cada campo; sem elas, a 1ª linha é o título e o resto é a evidência. Em CSV, várias fontes na mesma célula se separam por <code>;;</code> ou quebra de linha. Sem <code>status</code>, perfil entra como "Em verificação" e dossiê como "Em elaboração".</p>
         <p class="small muted" id="exportMessage"></p>
-      </div>
     </div>
   </div>
 </section>

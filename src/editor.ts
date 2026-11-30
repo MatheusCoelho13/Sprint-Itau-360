@@ -40,15 +40,23 @@ export function editorTab(tab: string): void {
   if (tab === 'all') renderKindList()
   if (tab === 'history') void renderHistory()
   $('editorContent').classList.toggle('hide', tab !== 'content')
-  if (tab === 'content') renderEditorRecords()
+  $('editorTitle').textContent = TITULOS[tab] ?? 'Área editorial'
+  $('crumbName').textContent = $('editorTitle').textContent
+  renderEditorRecords()
 }
+const TITULOS: Record<string, string> = { actor: 'Editar atores', analysis: 'Editar dossiês', topic: 'Editar temas', all: 'Outros conteúdos', history: 'Histórico de mudanças', content: 'Importar e exportar' }
+/** Depois de "Editar" numa lista, leva até o formulário daquela página. */
+const toForm = (id: string) => { go('editor'); $('crumbName').textContent = $('editorTitle').textContent; $(id).scrollIntoView({ block: 'start' }) }
 
 // ---------- lista de registros ----------
 export function renderEditorRecords(): void {
   const actors = allActors().map(a => `<div class="editor-record${a._hidden ? ' off' : ''}"><div><strong>${esc(a.name)}</strong><small>Perfil de ator · ${esc(a.status)} · ${a._base ? 'Base do projeto' : 'Criado pela equipe'}${a._hidden ? ' · oculto' : ''}</small></div><div><button class="pill-btn" data-edit-actor="${a.id}">Editar</button>${a._base ? `<button class="pill-btn" data-hide="actor" data-id="${a.id}">${a._hidden ? 'Mostrar' : 'Ocultar'}</button><button class="pill-btn" data-reset-actor="${a.id}">Restaurar</button>` : ''}<button class="pill-btn" data-delete="actor" data-id="${a.id}">Excluir</button></div></div>`)
   const analyses = getAnalyses().map(d => `<div class="editor-record"><div><strong>${esc(d.title)}</strong><small>Dossiê · ${esc(d.status)} · ${esc(d.theme)}</small></div><div><button class="pill-btn" data-edit-analysis="${d.id}">Editar</button><button class="pill-btn" data-delete="analysis" data-id="${d.id}">Excluir</button></div></div>`)
   const topics = allTopics().map(t => `<div class="editor-record${t._hidden ? ' off' : ''}"><div><strong>${esc(t.title)}</strong><small>${t.kind === 'eixo' ? 'Tema · eixo ' + esc(t.n) : 'Tema transversal'} · ${t._base ? 'Base do projeto' : 'Criado pela equipe'}${t._hidden ? ' · oculto' : ''}</small></div><div><button class="pill-btn" data-edit-topic="${t.id}">Editar</button>${t._base ? `<button class="pill-btn" data-hide="topic" data-id="${t.id}">${t._hidden ? 'Mostrar' : 'Ocultar'}</button><button class="pill-btn" data-reset-topic="${t.id}">Restaurar</button>` : ''}<button class="pill-btn" data-delete="topic" data-id="${t.id}">Excluir</button></div></div>`)
-  $('editorRecords').innerHTML = [...topics, ...actors, ...analyses].join('') || '<div class="empty">Ainda não há conteúdo criado pela área editorial.</div>'
+  const empty = '<div class="empty">Nenhum registro ainda.</div>'
+  $('recActor').innerHTML = actors.join('') || empty
+  $('recAnalysis').innerHTML = analyses.join('') || empty
+  $('recTopic').innerHTML = topics.join('') || empty
 }
 
 // ---------- formulários ----------
@@ -82,7 +90,7 @@ export function loadActorToForm(id: string): void {
   f('aSources').value = a.sourceDetails
     ? a.sourceDetails.map(s => s.label + ' | ' + s.url).join('\n')
     : (a.sources ?? []).filter(k => SRC[k]).map(k => SRC[k].label + ' | ' + SRC[k].url).join('\n')
-  go('editor')
+  toForm('recActorForm')
 }
 
 export function loadAnalysisToForm(id: string): void {
@@ -92,7 +100,7 @@ export function loadAnalysisToForm(id: string): void {
   f('editAnalysisId').value = d.id
   for (const [el, k] of Object.entries(ANALYSIS_FIELDS)) f(el).value = d[k] ?? ''
   f('dSources').value = d.sources.map(s => (s.section || 'Geral') + ' | ' + s.label + ' | ' + s.url).join('\n')
-  go('editor')
+  toForm('recAnalysisForm')
 }
 
 export async function deleteRecord(type: string, id: string): Promise<void> {
@@ -143,7 +151,7 @@ async function submitActor(e: SubmitEvent): Promise<void> {
   }
   for (const [el, k] of Object.entries(ACTOR_LEVELS)) { const n = Number(f(el).value); if (n) rec[k] = n as Level }
   try { await saveActor(rec) } catch (err) { return fail(err) }
-  actorReset(); renderActors(); msg('Perfil salvo.')
+  actorReset(); renderActors(); renderEditorRecords(); msg('Perfil salvo.')
   alert('Perfil salvo. Ele já aparece no Mapa de atores.')
 }
 
@@ -156,7 +164,7 @@ async function submitAnalysis(e: SubmitEvent): Promise<void> {
   } as Analysis
   for (const [el, k] of Object.entries(ANALYSIS_FIELDS)) rec[k] = f(el).value.trim()
   try { await saveAnalysis(rec) } catch (err) { return fail(err) }
-  analysisReset(); renderThemes(); renderRisks(); editorTab('content')
+  analysisReset(); renderThemes(); renderRisks(); editorTab('analysis')
   alert('Dossiê salvo.')
 }
 
@@ -168,7 +176,7 @@ const topicReset = () => { $<HTMLFormElement>('topicForm').reset(); f('editTopic
 const T_LINES = { tQuestions: 'questions', tChannels: 'channels', tDeepen: 'deepen' } as const
 const T_TEXT = { tTitle: 'title', tShort: 'short', tType: 'type', tDesc: 'desc', tAbout: 'about', tItau: 'itau' } as const
 
-export function newTopic(): void { editorTab('topic'); topicReset(); go('editor') }
+export function newTopic(): void { editorTab('topic'); topicReset(); toForm('recTopicForm') }
 export function loadTopicToForm(id: string): void {
   const t = allTopics().find(x => x.id === id)
   if (!t) return
@@ -180,7 +188,7 @@ export function loadTopicToForm(id: string): void {
   f('tSources').value = t.sourceDetails
     ? t.sourceDetails.map(s => s.label + ' | ' + s.url).join('\n')
     : t.sources.filter(k => SRC[k]).map(k => SRC[k].label + ' | ' + SRC[k].url).join('\n')
-  go('editor')
+  toForm('recTopicForm')
 }
 export async function resetTopicOverride(id: string): Promise<void> {
   if (!confirm('Restaurar o tema original do projeto?')) return
@@ -202,7 +210,7 @@ async function submitTopic(e: SubmitEvent): Promise<void> {
   } as Topic
   for (const [el, k] of Object.entries(T_LINES)) rec[k] = lines(f(el).value)
   try { await saveTopic(rec) } catch (err) { return fail(err) }
-  topicReset(); renderThemes(); editorTab('content')
+  topicReset(); renderThemes(); editorTab('topic')
   alert('Tema salvo.')
 }
 
