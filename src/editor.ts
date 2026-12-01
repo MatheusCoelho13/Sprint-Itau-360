@@ -252,6 +252,10 @@ export function renderKindList(): void {
   $('kindList').innerHTML = (curKind === 'texto' ? '' : '<div class="btn-row" style="margin:0 0 12px"><button class="btn orange" data-knew>+ Novo item</button></div>') + (rows.join('') || '<div class="empty">Nada cadastrado neste tipo.</div>')
   $('kindForm').classList.toggle('hide', !formOpen)
 }
+/** Abre direto o formulário de um item de conteúdo (usado pelos botões "Editar" das telas). */
+export function editContent(kind: string, id: string): void {
+  curKind = kind; go('editor'); editorTab('all'); openKindForm(id)
+}
 function openKindForm(id: string | null): void {
   const k = kindOf(curKind)
   const cur = id ? allContent(curKind).find(x => x.id === id) : undefined

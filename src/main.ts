@@ -11,7 +11,7 @@ import {
   renderThemeScenarios, renderMatrix, setTopicFilter, toggleFilter, onlyFilter, clearFilters, toggleTS, openTS, goActorTerm, searchScenarios,
 } from './ui'
 import {
-  editorTab, initEditor, loadActorToForm, loadAnalysisToForm, loadTopicToForm, newTopic, resetTopicOverride, deleteRecord, hideRecord, resetActorOverride,
+  editorTab, initEditor, loadActorToForm, loadAnalysisToForm, loadTopicToForm, newTopic, resetTopicOverride, deleteRecord, hideRecord, resetActorOverride, editContent,
 } from './editor'
 import { startMascot, helpContent, falaLogin } from './mascot'
 import { initSourcesEdit } from './sourcesEdit'
@@ -181,6 +181,8 @@ document.addEventListener('click', e => {
   hit('[data-etab]') && editorTab(hit('[data-etab]')!.dataset.etab!)
   const edit = hit('[data-edit-actor]')
   if (edit) { if (canEdit()) loadActorToForm(edit.dataset.editActor!); else nav('editor') } // sem permissão, nav mostra login ou aviso
+  const kedit = hit('[data-edit-kind]')
+  if (kedit) { if (canEdit()) editContent(kedit.dataset.editKind!, kedit.dataset.id!); else nav('editor') }
   const doc = hit('[data-doc]')
   if (doc) { e.preventDefault(); void openDoc(doc.dataset.doc!) }
   const uly = hit('[data-uly]')

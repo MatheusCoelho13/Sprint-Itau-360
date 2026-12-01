@@ -28,6 +28,7 @@ function card(m: Rec, actorId: Map<string, string>): string {
   return `
     <article class="panel pl-card">
       <h3>${esc(m.title)}</h3>
+      <div class="ed-only"><button type="button" class="btn orange" data-edit-kind="movimento" data-id="${esc(m.id)}">Editar</button></div>
       ${stepper(m.stage)}
       <div class="pl-grid">${block('Próxima decisão', m.next)}${block('Risco', m.risk)}${block('Como chega ao Itaú', m.itau)}</div>
       ${actors && m.showActors !== 'não' ? `<p class="small">Atores: ${actors}</p>` : ''}
